@@ -1,0 +1,119 @@
+name: Build & Release APK
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install Android SDK Platform 36.1
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          "$SDKMANAGER" "platforms;android-36.1"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Prepare signing keystore
+        id: keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$STORE_PASSWORD" ] && [ -n "$KEY_PASSWORD" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > my-upload-key.jks
+            echo "signed_with=upload" >> "$GITHUB_OUTPUT"
+          else
+            keytool -genkeypair -v -keystore debug.keystore \
+              -storepass android -alias androiddebugkey -keypass android \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+            echo "signed_with=debug" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Run unit and Robolectric UI tests
+        run: ./gradlew testDebugUnitTest --no-daemon --stacktrace
+
+      - name: Build minified Release APK
+        env:
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: ./gradlew assembleRelease --no-daemon --stacktrace
+
+      - name: Prepare release APK and notes
+        id: release_meta
+        env:
+          SIGNED_WITH: ${{ steps.keystore.outputs.signed_with }}
+        run: |
+          VERSION_CODE=$(grep -oP 'versionCode\s*=\s*\K\d+' app/build.gradle.kts | head -n 1)
+          VERSION_NAME=$(grep -oP 'versionName\s*=\s*"\K[^"]+' app/build.gradle.kts | head -n 1)
+          TAG="v${VERSION_NAME}"
+          APK_NAME="Price-Hub-${TAG}.apk"
+          SRC_APK="app/build/outputs/apk/release/app-release.apk"
+
+          if [ ! -f "$SRC_APK" ]; then
+            echo "Release APK not found at $SRC_APK"
+            exit 1
+          fi
+
+          cp "$SRC_APK" "$APK_NAME"
+          SIZE_BYTES=$(stat -c%s "$APK_NAME")
+          SIZE_MB=$(awk "BEGIN { printf \"%.2f\", $SIZE_BYTES / (1024 * 1024) }")
+          SHA256=$(sha256sum "$APK_NAME" | awk '{ print toupper($1) }')
+
+          SIGNING_NOTE="Signed with the repository upload keystore."
+          if [ "$SIGNED_WITH" = "debug" ]; then
+            SIGNING_NOTE="Signed with the CI debug keystore fallback (if upgrading over a copy signed with a different key, uninstall the previous copy first)."
+          fi
+
+          {
+            echo "### Price Hub ${TAG}"
+            echo ""
+            echo "- **Version:** \`${TAG}\` (versionCode \`${VERSION_CODE}\`)"
+            echo "- **APK File:** \`${APK_NAME}\` (Minified R8 Release)"
+            echo "- **Size:** \`${SIZE_MB} MB\` (${SIZE_BYTES} bytes)"
+            echo "- **SHA-256:** \`${SHA256}\`"
+            echo "- **Highlights:** Clean Material 3 redesign with Dynamic Color (Material You), system/light/dark modes, native Roboto tabular numerals, and monogram brand cards."
+            echo "- **Signing:** ${SIGNING_NOTE}"
+          } > release_notes.md
+
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "apk_name=${APK_NAME}" >> "$GITHUB_OUTPUT"
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.release_meta.outputs.tag }}
+          APK_NAME: ${{ steps.release_meta.outputs.apk_name }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK_NAME" --clobber
+            gh release edit "$TAG" --title "Price Hub ${TAG}" --notes-file release_notes.md --latest
+          else
+            gh release create "$TAG" "$APK_NAME" --title "Price Hub ${TAG}" --notes-file release_notes.md --latest
+          fi
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.release_meta.outputs.apk_name }}
+          path: ${{ steps.release_meta.outputs.apk_name }}
+          if-no-files-found: error
