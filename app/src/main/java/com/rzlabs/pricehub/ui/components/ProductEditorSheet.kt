@@ -1,14 +1,9 @@
 package com.rzlabs.pricehub.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -22,23 +17,22 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoFixHigh
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Headphones
-import androidx.compose.material.icons.filled.Smartphone
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material.icons.outlined.CloudOff
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -46,6 +40,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -58,100 +55,72 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.rzlabs.pricehub.model.PricingCalculator
 import com.rzlabs.pricehub.model.ProductEntity
 import com.rzlabs.pricehub.model.ProductType
 import com.rzlabs.pricehub.model.RoundingRule
-import com.rzlabs.pricehub.model.UiDesignStyle
-import com.rzlabs.pricehub.ui.theme.EmeraldGreen
-import com.rzlabs.pricehub.ui.theme.LocalExpressiveTokens
-import com.rzlabs.pricehub.ui.theme.LocalUiDesignStyle
-import com.rzlabs.pricehub.ui.theme.SpaceGroteskFamily
-import com.rzlabs.pricehub.ui.theme.SunsetCoral
-import com.rzlabs.pricehub.ui.theme.accentColorForGroup
-import java.text.NumberFormat
+import com.rzlabs.pricehub.ui.theme.LocalSemanticColors
+import com.rzlabs.pricehub.ui.theme.TabularPriceFeatureSettings
 import java.util.Locale
 
-/**
- * Clean Product Details sheet shown when the user taps on any product card.
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProductDetailsSheet(
     product: ProductEntity,
     currencySymbol: String,
-    hideBuyingCostByDefault: Boolean,
+    hideBuyingCostByDefault: Boolean = false,
     isOnline: Boolean = true,
     onDismiss: () -> Unit,
     onEditClick: () -> Unit,
     onDeleteClick: () -> Unit
 ) {
   val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-  val designStyle = LocalUiDesignStyle.current
-  val tokens = LocalExpressiveTokens.current
-  val isLiquidGlass = designStyle == UiDesignStyle.LIQUID_GLASS
-  val accent = remember(product.groupName) { accentColorForGroup(product.groupName) }
-  val numberFormatter = remember { NumberFormat.getIntegerInstance(Locale.US) }
-  var costRevealed by remember(hideBuyingCostByDefault) { mutableStateOf(!hideBuyingCostByDefault) }
+  val semantic = LocalSemanticColors.current
   var showDeleteConfirm by remember { mutableStateOf(false) }
+  var costRevealed by remember(product.id, hideBuyingCostByDefault) {
+    mutableStateOf(!hideBuyingCostByDefault)
+  }
 
   ModalBottomSheet(
       onDismissRequest = onDismiss,
       sheetState = sheetState,
-      containerColor = if (isLiquidGlass) {
-        lerp(tokens.surfaceContainerLowest, accent, 0.05f)
-      } else {
-        tokens.surfaceContainerLowest
-      },
+      dragHandle = { BottomSheetDefaults.DragHandle() },
+      containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
       contentColor = MaterialTheme.colorScheme.onSurface,
-      shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)
+      shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
   ) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
             .padding(horizontal = 24.dp)
             .navigationBarsPadding()
-            .padding(bottom = 28.dp)
+            .padding(bottom = 24.dp)
     ) {
-      // Top Pill & Close
       Row(
           modifier = Modifier.fillMaxWidth(),
           verticalAlignment = Alignment.CenterVertically,
           horizontalArrangement = Arrangement.SpaceBetween
       ) {
         Surface(
-            shape = RoundedCornerShape(50),
-            color = accent.copy(alpha = 0.12f),
-            border = BorderStroke(1.dp, accent.copy(alpha = 0.35f))
+            shape = RoundedCornerShape(8.dp),
+            color = MaterialTheme.colorScheme.secondaryContainer,
+            contentColor = MaterialTheme.colorScheme.onSecondaryContainer
         ) {
-          Row(
-              modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-              verticalAlignment = Alignment.CenterVertically,
-              horizontalArrangement = Arrangement.spacedBy(6.dp)
-          ) {
-            Icon(
-                imageVector = if (product.productType == ProductType.PHONE) Icons.Default.Smartphone else Icons.Default.Headphones,
-                contentDescription = null,
-                tint = accent,
-                modifier = Modifier.size(15.dp)
-            )
-            Text(
-                text = "${product.productType.displayName} • ${product.groupName}",
-                style = MaterialTheme.typography.labelLarge.copy(color = accent)
-            )
-          }
+          Text(
+              text = "${product.productType.displayName} · ${product.groupName}",
+              style = MaterialTheme.typography.labelMedium,
+              maxLines = 1,
+              overflow = TextOverflow.Ellipsis,
+              modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+          )
         }
-
         IconButton(onClick = onDismiss) {
           Icon(
               imageVector = Icons.Default.Close,
@@ -161,90 +130,52 @@ fun ProductDetailsSheet(
         }
       }
 
-      Spacer(modifier = Modifier.height(12.dp))
+      Spacer(modifier = Modifier.height(8.dp))
 
-      // Product Title
       Text(
           text = product.title,
-          style = MaterialTheme.typography.headlineLarge.copy(
-              fontWeight = FontWeight.Bold,
+          style = MaterialTheme.typography.headlineSmall.copy(
               color = MaterialTheme.colorScheme.onSurface
           )
       )
 
       Spacer(modifier = Modifier.height(20.dp))
 
-      // Prominent Selling Price Hero Box
-      Surface(
-          shape = RoundedCornerShape(24.dp),
-          color = if (isLiquidGlass) tokens.glassFillTop.copy(alpha = 0.72f) else accent.copy(alpha = 0.11f),
-          border = BorderStroke(
-              if (isLiquidGlass) 1.25.dp else 1.dp,
-              if (isLiquidGlass) {
-                tokens.glassBorderTop
-              } else {
-                accent.copy(alpha = 0.25f)
-              }
-          ),
-          modifier = Modifier.fillMaxWidth()
-      ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 18.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-          Column {
-            Text(
-                text = "Selling Price",
-                style = MaterialTheme.typography.titleMedium.copy(
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            )
-            Text(
-                text = "Customer retail price",
-                style = MaterialTheme.typography.bodyMedium.copy(
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f)
-                )
-            )
-          }
-          Text(
-              text = "$currencySymbol${numberFormatter.format(product.sellingPrice)}",
-              style = MaterialTheme.typography.displayLarge.copy(
-                  fontFamily = SpaceGroteskFamily,
-                  fontWeight = FontWeight.Bold,
-                  fontSize = 34.sp,
-                  color = accent
-              )
+      Text(
+          text = "Selling price",
+          style = MaterialTheme.typography.labelMedium.copy(
+              color = MaterialTheme.colorScheme.onSurfaceVariant
           )
-        }
-      }
+      )
+      Spacer(modifier = Modifier.height(2.dp))
+      Text(
+          text = "$currencySymbol${formatIntegerPrice(product.sellingPrice)}",
+          style = MaterialTheme.typography.displaySmall.copy(
+              fontWeight = FontWeight.SemiBold,
+              fontFeatureSettings = TabularPriceFeatureSettings,
+              color = MaterialTheme.colorScheme.onSurface
+          )
+      )
 
-      Spacer(modifier = Modifier.height(14.dp))
+      Spacer(modifier = Modifier.height(20.dp))
 
-      // Buying Cost & Profit Section (can be tapped to hide/reveal)
       Surface(
-          shape = RoundedCornerShape(22.dp),
-          color = if (isLiquidGlass) tokens.glassFillBottom else tokens.surfaceContainer,
-          border = BorderStroke(
-              1.dp,
-              if (isLiquidGlass) tokens.glassBorderTop else MaterialTheme.colorScheme.outlineVariant
-          ),
+          shape = RoundedCornerShape(16.dp),
+          color = MaterialTheme.colorScheme.surfaceContainer,
           modifier = Modifier
               .fillMaxWidth()
               .clickable { costRevealed = !costRevealed }
               .testTag("details_cost_card")
       ) {
-        Column(modifier = Modifier.padding(horizontal = 18.dp, vertical = 16.dp)) {
+        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
           Row(
               modifier = Modifier.fillMaxWidth(),
               verticalAlignment = Alignment.CenterVertically,
               horizontalArrangement = Arrangement.SpaceBetween
           ) {
             Text(
-                text = "Cost & Profit Breakdown",
-                style = MaterialTheme.typography.labelLarge.copy(
+                text = "Cost & profit",
+                style = MaterialTheme.typography.titleSmall.copy(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             )
@@ -253,16 +184,19 @@ fun ProductDetailsSheet(
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
               Icon(
-                  imageVector = if (costRevealed) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                  imageVector = if (costRevealed) {
+                    Icons.Outlined.VisibilityOff
+                  } else {
+                    Icons.Outlined.Visibility
+                  },
                   contentDescription = null,
                   tint = MaterialTheme.colorScheme.primary,
                   modifier = Modifier.size(16.dp)
               )
               Text(
-                  text = if (costRevealed) "Hide" else "Tap to Reveal",
-                  style = MaterialTheme.typography.labelMedium.copy(
-                      color = MaterialTheme.colorScheme.primary,
-                      fontWeight = FontWeight.SemiBold
+                  text = if (costRevealed) "Hide" else "Reveal",
+                  style = MaterialTheme.typography.labelLarge.copy(
+                      color = MaterialTheme.colorScheme.primary
                   )
               )
             }
@@ -270,7 +204,7 @@ fun ProductDetailsSheet(
 
           AnimatedVisibility(visible = costRevealed) {
             Column(modifier = Modifier.padding(top = 12.dp)) {
-              HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.35f))
+              HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
               Spacer(modifier = Modifier.height(12.dp))
               Row(
                   modifier = Modifier.fillMaxWidth(),
@@ -278,17 +212,16 @@ fun ProductDetailsSheet(
               ) {
                 Column {
                   Text(
-                      text = "Buying Price (Cost)",
-                      style = MaterialTheme.typography.bodyMedium.copy(
+                      text = "Buying cost",
+                      style = MaterialTheme.typography.bodySmall.copy(
                           color = MaterialTheme.colorScheme.onSurfaceVariant
                       )
                   )
                   Spacer(modifier = Modifier.height(2.dp))
                   Text(
-                      text = "$currencySymbol${numberFormatter.format(product.buyingPrice)}",
-                      style = MaterialTheme.typography.headlineMedium.copy(
-                          fontFamily = SpaceGroteskFamily,
-                          fontSize = 20.sp,
+                      text = "$currencySymbol${formatIntegerPrice(product.buyingPrice)}",
+                      style = MaterialTheme.typography.titleLarge.copy(
+                          fontFeatureSettings = TabularPriceFeatureSettings,
                           color = MaterialTheme.colorScheme.onSurface
                       )
                   )
@@ -296,21 +229,24 @@ fun ProductDetailsSheet(
 
                 Column(horizontalAlignment = Alignment.End) {
                   Text(
-                      text = "Net Profit",
-                      style = MaterialTheme.typography.bodyMedium.copy(
+                      text = "Net profit",
+                      style = MaterialTheme.typography.bodySmall.copy(
                           color = MaterialTheme.colorScheme.onSurfaceVariant
                       )
                   )
                   Spacer(modifier = Modifier.height(2.dp))
                   val sign = if (product.profit >= 0) "+" else ""
                   Text(
-                      text = "$sign$currencySymbol${numberFormatter.format(product.profit)} (${
+                      text = "$sign$currencySymbol${formatIntegerPrice(product.profit)} (${
                         String.format(Locale.US, "%.1f", product.profitPercentage)
                       }%)",
-                      style = MaterialTheme.typography.headlineMedium.copy(
-                          fontFamily = SpaceGroteskFamily,
-                          fontSize = 20.sp,
-                          color = if (product.profit >= 0) EmeraldGreen else SunsetCoral
+                      style = MaterialTheme.typography.titleLarge.copy(
+                          fontFeatureSettings = TabularPriceFeatureSettings,
+                          color = if (product.profit >= 0) {
+                            semantic.positive
+                          } else {
+                            MaterialTheme.colorScheme.error
+                          }
                       )
                   )
                 }
@@ -320,29 +256,34 @@ fun ProductDetailsSheet(
         }
       }
 
-      Spacer(modifier = Modifier.height(22.dp))
-
       if (!isOnline) {
+        Spacer(modifier = Modifier.height(16.dp))
         Surface(
             shape = RoundedCornerShape(12.dp),
-            color = SunsetCoral.copy(alpha = 0.12f),
-            border = BorderStroke(1.dp, SunsetCoral.copy(alpha = 0.4f)),
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = 12.dp)
+            color = MaterialTheme.colorScheme.errorContainer,
+            contentColor = MaterialTheme.colorScheme.onErrorContainer,
+            modifier = Modifier.fillMaxWidth()
         ) {
-          Text(
-              text = "Offline Mode • Editing and deleting are disabled while offline.",
-              style = MaterialTheme.typography.labelLarge.copy(
-                  color = SunsetCoral,
-                  fontWeight = FontWeight.SemiBold
-              ),
-              modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
-          )
+          Row(
+              modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+              verticalAlignment = Alignment.CenterVertically,
+              horizontalArrangement = Arrangement.spacedBy(8.dp)
+          ) {
+            Icon(
+                imageVector = Icons.Outlined.CloudOff,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp)
+            )
+            Text(
+                text = "Offline — reconnect to edit or delete items.",
+                style = MaterialTheme.typography.bodySmall
+            )
+          }
         }
       }
 
-      // Edit & Delete Action Row
+      Spacer(modifier = Modifier.height(24.dp))
+
       Row(
           modifier = Modifier.fillMaxWidth(),
           horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -352,49 +293,43 @@ fun ProductDetailsSheet(
             enabled = isOnline,
             border = BorderStroke(
                 1.dp,
-                if (isOnline) SunsetCoral.copy(alpha = 0.6f) else MaterialTheme.colorScheme.outline
+                if (isOnline) {
+                  MaterialTheme.colorScheme.error.copy(alpha = 0.6f)
+                } else {
+                  MaterialTheme.colorScheme.outlineVariant
+                }
             ),
             colors = ButtonDefaults.outlinedButtonColors(
-                contentColor = SunsetCoral,
-                disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                contentColor = MaterialTheme.colorScheme.error
             ),
-            shape = RoundedCornerShape(24.dp),
             modifier = Modifier
-                .height(52.dp)
+                .height(48.dp)
                 .testTag("details_delete_button")
         ) {
           Icon(
-              imageVector = Icons.Default.DeleteOutline,
-              contentDescription = "Delete",
+              imageVector = Icons.Outlined.Delete,
+              contentDescription = null,
               modifier = Modifier.size(18.dp)
           )
           Spacer(modifier = Modifier.width(6.dp))
-          Text("Delete", fontWeight = FontWeight.SemiBold)
+          Text("Delete")
         }
 
         Button(
             onClick = onEditClick,
             enabled = isOnline,
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary
-            ),
-            shape = RoundedCornerShape(24.dp),
             modifier = Modifier
                 .weight(1f)
-                .height(52.dp)
+                .height(48.dp)
                 .testTag("details_edit_button")
         ) {
           Icon(
-              imageVector = Icons.Default.Edit,
+              imageVector = Icons.Outlined.Edit,
               contentDescription = null,
               modifier = Modifier.size(18.dp)
           )
           Spacer(modifier = Modifier.width(8.dp))
-          Text(
-              text = if (isOnline) "Edit Price / Details" else "Offline (Read-Only)",
-              fontWeight = FontWeight.Bold
-          )
+          Text(if (isOnline) "Edit product" else "Offline")
         }
       }
     }
@@ -403,16 +338,19 @@ fun ProductDetailsSheet(
   if (showDeleteConfirm) {
     AlertDialog(
         onDismissRequest = { showDeleteConfirm = false },
-        title = { Text("Delete Product?") },
+        title = { Text("Delete product?") },
         text = { Text("Remove \"${product.title}\" from your catalog and synced Google Doc?") },
         confirmButton = {
           TextButton(
               onClick = {
                 showDeleteConfirm = false
                 onDeleteClick()
-              }
+              },
+              colors = ButtonDefaults.textButtonColors(
+                  contentColor = MaterialTheme.colorScheme.error
+              )
           ) {
-            Text("Delete", color = SunsetCoral, fontWeight = FontWeight.Bold)
+            Text("Delete")
           }
         },
         dismissButton = {
@@ -424,10 +362,6 @@ fun ProductDetailsSheet(
   }
 }
 
-/**
- * Clean Add / Edit Product sheet supporting customizable profit margins (+10% phones, +20% accessories by default)
- * and rounding rules.
- */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun ProductEditorSheet(
@@ -445,10 +379,8 @@ fun ProductEditorSheet(
     onSave: (ProductEntity) -> Unit
 ) {
   val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+  val semantic = LocalSemanticColors.current
   val isEditing = initialProduct != null
-  val designStyle = LocalUiDesignStyle.current
-  val tokens = LocalExpressiveTokens.current
-  val isLiquidGlass = designStyle == UiDesignStyle.LIQUID_GLASS
 
   var selectedType by remember(initialProduct, defaultProductType) {
     mutableStateOf(initialProduct?.productType ?: defaultProductType)
@@ -516,19 +448,16 @@ fun ProductEditorSheet(
   ModalBottomSheet(
       onDismissRequest = onDismiss,
       sheetState = sheetState,
-      containerColor = if (isLiquidGlass) {
-        lerp(tokens.surfaceContainerLowest, MaterialTheme.colorScheme.primary, 0.04f)
-      } else {
-        tokens.surfaceContainerLowest
-      },
+      dragHandle = { BottomSheetDefaults.DragHandle() },
+      containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
       contentColor = MaterialTheme.colorScheme.onSurface,
-      shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)
+      shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
   ) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 22.dp)
+            .padding(horizontal = 24.dp)
             .imePadding()
             .navigationBarsPadding()
             .padding(bottom = 24.dp)
@@ -538,17 +467,17 @@ fun ProductEditorSheet(
           verticalAlignment = Alignment.CenterVertically,
           horizontalArrangement = Arrangement.SpaceBetween
       ) {
-        Column {
+        Column(modifier = Modifier.weight(1f)) {
           Text(
-              text = if (isEditing) "Edit Product" else "Add New Product",
-              style = MaterialTheme.typography.headlineMedium.copy(
+              text = if (isEditing) "Edit product" else "Add product",
+              style = MaterialTheme.typography.titleLarge.copy(
                   color = MaterialTheme.colorScheme.onSurface
               )
           )
           Text(
-              text = "+$activeMarginPercent% profit • ${roundingRule.label}",
-              style = MaterialTheme.typography.bodyMedium.copy(
-                  color = MaterialTheme.colorScheme.primary
+              text = "+$activeMarginPercent% margin · ${roundingRule.label}",
+              style = MaterialTheme.typography.bodySmall.copy(
+                  color = MaterialTheme.colorScheme.onSurfaceVariant
               )
           )
         }
@@ -563,20 +492,11 @@ fun ProductEditorSheet(
 
       Spacer(modifier = Modifier.height(16.dp))
 
-      // Type Selector (Phone vs Accessory) with M3E shape morph / Liquid Glass specular border
-      Row(
-          modifier = Modifier.fillMaxWidth(),
-          horizontalArrangement = Arrangement.spacedBy(10.dp)
-      ) {
-        ProductType.entries.forEach { type ->
-          val isSelected = selectedType == type
+      SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+        ProductType.entries.forEachIndexed { index, type ->
           val marginForType = if (type == ProductType.PHONE) phoneMarginPercent else accessoryMarginPercent
-          val pillCorner by animateDpAsState(
-              targetValue = if (isSelected) 24.dp else 14.dp,
-              animationSpec = spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessMedium),
-              label = "editor_type_corner"
-          )
-          Surface(
+          SegmentedButton(
+              selected = selectedType == type,
               onClick = {
                 selectedType = type
                 if (!isEditing && prefilledGroupName == null) {
@@ -587,114 +507,62 @@ fun ProductEditorSheet(
                   }
                 }
               },
-              shape = RoundedCornerShape(pillCorner),
-              color = when {
-                isSelected && isLiquidGlass -> tokens.glassFillTop
-                isSelected -> MaterialTheme.colorScheme.primaryContainer
-                isLiquidGlass -> tokens.glassFillBottom
-                else -> tokens.surfaceContainerHigh
-              },
-              border = if (isLiquidGlass) {
-                BorderStroke(
-                    if (isSelected) 1.5.dp else 1.dp,
-                    if (isSelected) {
-                      Brush.linearGradient(listOf(tokens.glassBorderTop, MaterialTheme.colorScheme.primary))
-                    } else {
-                      Brush.linearGradient(listOf(tokens.glassBorderTop, tokens.glassBorderBottom))
-                    }
-                )
-              } else {
-                BorderStroke(
-                    1.5.dp,
-                    if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent
-                )
-              },
-              modifier = Modifier
-                  .weight(1f)
-                  .testTag("type_selector_${type.key.lowercase()}")
-          ) {
-            Row(
-                modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center
-            ) {
-              Icon(
-                  imageVector = if (type == ProductType.PHONE) Icons.Default.Smartphone else Icons.Default.Headphones,
-                  contentDescription = null,
-                  tint = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                  modifier = Modifier.size(18.dp)
-              )
-              Spacer(modifier = Modifier.width(8.dp))
-              Column {
+              shape = SegmentedButtonDefaults.itemShape(
+                  index = index,
+                  count = ProductType.entries.size
+              ),
+              modifier = Modifier.testTag("type_selector_${type.key.lowercase(Locale.US)}"),
+              label = {
                 Text(
-                    text = type.displayName,
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        fontWeight = FontWeight.Bold,
-                        color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
-                    )
-                )
-                Text(
-                    text = "+$marginForType% Profit",
-                    style = MaterialTheme.typography.labelMedium.copy(
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                    text = "${type.displayName} (+$marginForType%)",
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
               }
-            }
-          }
+          )
         }
       }
 
       Spacer(modifier = Modifier.height(16.dp))
 
-      // Quick Brand / Category chips
-      Text(
-          text = if (selectedType == ProductType.PHONE) "Phone Brand" else "Accessory Category",
-          style = MaterialTheme.typography.labelLarge.copy(
-              color = MaterialTheme.colorScheme.onSurfaceVariant
-          )
-      )
-      Spacer(modifier = Modifier.height(8.dp))
-
-      FlowRow(
-          modifier = Modifier.fillMaxWidth(),
-          horizontalArrangement = Arrangement.spacedBy(8.dp),
-          verticalArrangement = Arrangement.spacedBy(8.dp)
-      ) {
-        availableGroups.take(12).forEach { existingGroup ->
-          val selected = groupName.equals(existingGroup, ignoreCase = true)
-          val chipAccent = accentColorForGroup(existingGroup)
-          Surface(
-              onClick = { groupName = existingGroup },
-              shape = RoundedCornerShape(50),
-              color = if (selected) chipAccent.copy(alpha = 0.15f) else MaterialTheme.colorScheme.surfaceVariant,
-              border = BorderStroke(
-                  1.dp,
-                  if (selected) chipAccent else Color.Transparent
-              )
-          ) {
-            Text(
-                text = existingGroup,
-                style = MaterialTheme.typography.labelMedium.copy(
-                    color = if (selected) chipAccent else MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
-                ),
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+      if (availableGroups.isNotEmpty()) {
+        Text(
+            text = if (selectedType == ProductType.PHONE) "Phone brand" else "Accessory category",
+            style = MaterialTheme.typography.labelLarge.copy(
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        )
+        Spacer(modifier = Modifier.height(6.dp))
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+          availableGroups.take(12).forEach { existingGroup ->
+            FilterChip(
+                selected = groupName.equals(existingGroup, ignoreCase = true),
+                onClick = { groupName = existingGroup },
+                label = { Text(existingGroup) }
             )
           }
         }
+        Spacer(modifier = Modifier.height(8.dp))
       }
-
-      Spacer(modifier = Modifier.height(10.dp))
 
       OutlinedTextField(
           value = groupName,
           onValueChange = { groupName = it },
           label = {
-            Text(if (selectedType == ProductType.PHONE) "Brand Name (or type new brand)" else "Category Name (or type new category)")
+            Text(
+                if (selectedType == ProductType.PHONE) {
+                  "Brand name"
+                } else {
+                  "Category name"
+                }
+            )
           },
           singleLine = true,
-          shape = RoundedCornerShape(18.dp),
+          shape = RoundedCornerShape(12.dp),
           keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
           modifier = Modifier
               .fillMaxWidth()
@@ -710,10 +578,10 @@ fun ProductEditorSheet(
             errorMessage = null
           },
           label = {
-            Text(if (selectedType == ProductType.PHONE) "Phone Model Name" else "Accessory Name")
+            Text(if (selectedType == ProductType.PHONE) "Phone model name" else "Accessory name")
           },
           singleLine = true,
-          shape = RoundedCornerShape(18.dp),
+          shape = RoundedCornerShape(12.dp),
           keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
           modifier = Modifier
               .fillMaxWidth()
@@ -742,9 +610,9 @@ fun ProductEditorSheet(
               }
             }
           },
-          label = { Text("Buying Price ($currencySymbol)") },
+          label = { Text("Buying price ($currencySymbol)") },
           singleLine = true,
-          shape = RoundedCornerShape(18.dp),
+          shape = RoundedCornerShape(12.dp),
           keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
           modifier = Modifier
               .fillMaxWidth()
@@ -753,47 +621,32 @@ fun ProductEditorSheet(
 
       Spacer(modifier = Modifier.height(12.dp))
 
-      // Adaptive Auto-Price Rule Bar
       Surface(
-          shape = RoundedCornerShape(20.dp),
-          color = if (isLiquidGlass) {
-            tokens.glassFillTop
-          } else {
-            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.52f)
-          },
-          border = BorderStroke(
-              1.dp,
-              if (isLiquidGlass) {
-                tokens.glassBorderTop
-              } else {
-                MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)
-              }
-          ),
+          shape = RoundedCornerShape(16.dp),
+          color = MaterialTheme.colorScheme.surfaceContainer,
           modifier = Modifier.fillMaxWidth()
       ) {
-        Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
+        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
           Row(
               modifier = Modifier.fillMaxWidth(),
               verticalAlignment = Alignment.CenterVertically,
               horizontalArrangement = Arrangement.SpaceBetween
           ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-              Icon(
-                  imageVector = Icons.Default.AutoFixHigh,
-                  contentDescription = null,
-                  tint = MaterialTheme.colorScheme.primary,
-                  modifier = Modifier.size(18.dp)
-              )
+            Column(modifier = Modifier.weight(1f)) {
               Text(
-                  text = "Auto Selling Price (+$activeMarginPercent%)",
-                  style = MaterialTheme.typography.labelLarge.copy(
+                  text = "Auto-calculate selling price",
+                  style = MaterialTheme.typography.bodyLarge.copy(
                       color = MaterialTheme.colorScheme.onSurface
                   )
               )
+              Text(
+                  text = "+$activeMarginPercent% · ${roundingRule.label}",
+                  style = MaterialTheme.typography.bodySmall.copy(
+                      color = MaterialTheme.colorScheme.onSurfaceVariant
+                  )
+              )
             }
+            Spacer(modifier = Modifier.width(8.dp))
             Switch(
                 checked = autoCalculateSelling,
                 onCheckedChange = { enabled ->
@@ -808,14 +661,15 @@ fun ProductEditorSheet(
 
           if (buyingPriceInt > 0) {
             val formulaProfit = formulaSellingPrice - buyingPriceInt
+            Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = "$currencySymbol$buyingPriceInt + $activeMarginPercent% = $currencySymbol${
                   String.format(Locale.US, "%.1f", rawMarginValue)
-                } ➔ $currencySymbol$formulaSellingPrice (Profit: +$currencySymbol$formulaProfit)",
-                style = MaterialTheme.typography.bodyMedium.copy(
-                    fontFamily = SpaceGroteskFamily,
-                    color = EmeraldGreen,
-                    fontWeight = FontWeight.SemiBold
+                } → $currencySymbol$formulaSellingPrice (+$currencySymbol$formulaProfit)",
+                style = MaterialTheme.typography.bodySmall.copy(
+                    fontWeight = FontWeight.Medium,
+                    fontFeatureSettings = TabularPriceFeatureSettings,
+                    color = semantic.positive
                 ),
                 modifier = Modifier.testTag("formula_preview_text")
             )
@@ -834,12 +688,12 @@ fun ProductEditorSheet(
           },
           label = {
             Text(
-                if (autoCalculateSelling) "Selling Price ($currencySymbol) • Auto"
-                else "Selling Price ($currencySymbol) • Custom"
+                if (autoCalculateSelling) "Selling price ($currencySymbol) · Auto"
+                else "Selling price ($currencySymbol) · Custom"
             )
           },
           singleLine = true,
-          shape = RoundedCornerShape(18.dp),
+          shape = RoundedCornerShape(12.dp),
           keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
           modifier = Modifier
               .fillMaxWidth()
@@ -849,7 +703,9 @@ fun ProductEditorSheet(
       AnimatedVisibility(visible = errorMessage != null) {
         Text(
             text = errorMessage.orEmpty(),
-            style = MaterialTheme.typography.bodyMedium.copy(color = SunsetCoral),
+            style = MaterialTheme.typography.bodySmall.copy(
+                color = MaterialTheme.colorScheme.error
+            ),
             modifier = Modifier.padding(top = 8.dp)
         )
       }
@@ -859,7 +715,7 @@ fun ProductEditorSheet(
       Button(
           onClick = {
             if (!isOnline) {
-              errorMessage = "Cannot save while offline. Please connect to the internet."
+              errorMessage = "Cannot save while offline. Connect to the internet to continue."
               return@Button
             }
             val cleanGroup = groupName.trim()
@@ -868,15 +724,15 @@ fun ProductEditorSheet(
             val sellVal = effectiveSellingPriceText.trim().toIntOrNull() ?: 0
 
             if (cleanGroup.isEmpty()) {
-              errorMessage = "Please enter a brand or category."
+              errorMessage = "Enter a brand or category."
               return@Button
             }
             if (cleanTitle.isEmpty()) {
-              errorMessage = "Please enter a model or product name."
+              errorMessage = "Enter a model or product name."
               return@Button
             }
             if (buyVal <= 0 && sellVal <= 0) {
-              errorMessage = "Please enter a buying price or selling price greater than 0."
+              errorMessage = "Enter a buying price or selling price greater than 0."
               return@Button
             }
             val finalSelling = if (sellVal > 0) {
@@ -891,7 +747,7 @@ fun ProductEditorSheet(
             }
 
             val id = initialProduct?.id?.takeIf { it.isNotBlank() }
-                ?: "${selectedType.idPrefix}_${cleanGroup.lowercase().replace(Regex("[^a-z0-9]+"), "_")}_${System.currentTimeMillis()}"
+                ?: "${selectedType.idPrefix}_${cleanGroup.lowercase(Locale.US).replace(Regex("[^a-z0-9]+"), "_")}_${System.currentTimeMillis()}"
             onSave(
                 ProductEntity(
                     id = id,
@@ -906,23 +762,17 @@ fun ProductEditorSheet(
             onDismiss()
           },
           enabled = isOnline,
-          colors = ButtonDefaults.buttonColors(
-              containerColor = MaterialTheme.colorScheme.primary,
-              contentColor = MaterialTheme.colorScheme.onPrimary
-          ),
-          shape = RoundedCornerShape(24.dp),
           modifier = Modifier
               .fillMaxWidth()
-              .height(54.dp)
+              .height(50.dp)
               .testTag("save_product_button")
       ) {
         Text(
             text = when {
-              !isOnline -> "Offline (Editing Disabled)"
-              isEditing -> "Save Changes"
-              else -> "Add Product"
-            },
-            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+              !isOnline -> "Offline"
+              isEditing -> "Save changes"
+              else -> "Add product"
+            }
         )
       }
     }

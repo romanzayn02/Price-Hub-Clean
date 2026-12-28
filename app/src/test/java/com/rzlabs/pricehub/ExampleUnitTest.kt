@@ -1,10 +1,11 @@
 package com.rzlabs.pricehub
 
 import com.rzlabs.pricehub.data.SyncPreferences
+import com.rzlabs.pricehub.model.AppThemeMode
 import com.rzlabs.pricehub.model.PricingCalculator
 import com.rzlabs.pricehub.model.ProductType
 import com.rzlabs.pricehub.model.RoundingRule
-import com.rzlabs.pricehub.model.UiDesignStyle
+import com.rzlabs.pricehub.ui.components.brandMonogram
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -66,9 +67,24 @@ class ExampleUnitTest {
   }
 
   @Test
-  fun uiDesignStyle_fromKeyHandlesBothStylesAndFallback() {
-    assertEquals(UiDesignStyle.M3_EXPRESSIVE, UiDesignStyle.fromKey("M3_EXPRESSIVE"))
-    assertEquals(UiDesignStyle.LIQUID_GLASS, UiDesignStyle.fromKey("liquid_glass"))
-    assertEquals(UiDesignStyle.M3_EXPRESSIVE, UiDesignStyle.fromKey("unknown_style"))
+  fun appThemeMode_fromKeyHandlesLegacyAndNewKeys() {
+    assertEquals(AppThemeMode.SYSTEM, AppThemeMode.fromKey("SYSTEM"))
+    assertEquals(AppThemeMode.LIGHT, AppThemeMode.fromKey("LIGHT"))
+    assertEquals(AppThemeMode.DARK, AppThemeMode.fromKey("DARK"))
+    assertEquals(AppThemeMode.LIGHT, AppThemeMode.fromKey("LIGHT_FROST"))
+    assertEquals(AppThemeMode.DARK, AppThemeMode.fromKey("DARK_FROST"))
+    assertEquals(AppThemeMode.LIGHT, AppThemeMode.fromKey("WARM_DAYLIGHT"))
+    assertEquals(AppThemeMode.LIGHT, AppThemeMode.fromKey("PURE_LIGHT"))
+    assertEquals(AppThemeMode.SYSTEM, AppThemeMode.fromKey("unknown_style"))
+  }
+
+  @Test
+  fun brandMonogram_generatesCleanInitials() {
+    assertEquals("SA", brandMonogram("Samsung"))
+    assertEquals("GD", brandMonogram("GDL"))
+    assertEquals("5S", brandMonogram("5Star"))
+    assertEquals("OP", brandMonogram("One Plus"))
+    assertEquals("A", brandMonogram("A"))
+    assertEquals("?", brandMonogram("   "))
   }
 }

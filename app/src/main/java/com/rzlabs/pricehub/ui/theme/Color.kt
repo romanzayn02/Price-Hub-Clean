@@ -1,90 +1,386 @@
 package com.rzlabs.pricehub.ui.theme
 
+import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
-import kotlin.math.abs
+import com.rzlabs.pricehub.model.AccentPreset
 
-// M3 Expressive Neutral Canvas & Elevated Card Surfaces
-val LightCanvasBg = Color(0xFFF1F4F9)
-val LightElevatedCard = Color(0xFFFFFFFF)
-val WarmCanvasBg = Color(0xFFF6F2EA)
-val WarmElevatedCard = Color(0xFFFFFDF9)
-val MinimalCanvasBg = Color(0xFFF7F8FA)
-val MinimalElevatedCard = Color(0xFFFFFFFF)
-
-val DarkCanvasBg = Color(0xFF0C1017)
-val DarkElevatedCard = Color(0xFF161C27)
-val DarkSurfaceHigh = Color(0xFF1F2736)
-
-// Legacy aliases kept for compatibility
-val DaylightBgTop = LightCanvasBg
-val DaylightBgBottom = Color(0xFFE7EDF6)
-val WarmDaylightBg = WarmCanvasBg
-val PureWhiteBg = MinimalCanvasBg
-val LightCardSurface = LightElevatedCard
-val LightCardBorder = Color(0xFFD6DFEC)
-val LightSheetBg = Color(0xFFFFFFFF)
-
-val TextDarkPrimary = Color(0xFF0F172A)
-val TextDarkSecondary = Color(0xFF475569)
-val TextDarkMuted = Color(0xFF64748B)
-
-// Dark Theme Palette
-val DeepSpaceBg = DarkCanvasBg
-val MidnightIndigo = DarkElevatedCard
-val TextPrimaryLight = Color(0xFFF1F5F9)
-val TextSecondaryLight = Color(0xFFCBD5E1)
-val TextMutedLight = Color(0xFF94A3B8)
-
-// Semantic Accents (Crisp, readable on light & dark)
-val OceanBlue = Color(0xFF0284C7)
-val RoyalIndigo = Color(0xFF4F46E5)
-val EmeraldGreen = Color(0xFF059669)
-val VioletOrchid = Color(0xFF7C3AED)
-val SunsetCoral = Color(0xFFE11D48)
-val AmberGold = Color(0xFFD97706)
-
-// Vivid Liquid Glass Aurora Orb Colors
-val AuroraSky = Color(0xFF38BDF8)
-val AuroraViolet = Color(0xFFA855F7)
-val AuroraMint = Color(0xFF10B981)
-val AuroraAmber = Color(0xFFF59E0B)
-val AuroraRose = Color(0xFFF43F5E)
-
-private val BrandAccentPalette = listOf(
-    Color(0xFF0284C7), // Sky Blue
-    Color(0xFF4F46E5), // Indigo
-    Color(0xFF059669), // Emerald
-    Color(0xFF7C3AED), // Violet
-    Color(0xFFE11D48), // Rose
-    Color(0xFFD97706), // Amber
-    Color(0xFF0D9488), // Teal
-    Color(0xFF2563EB), // Royal Blue
-    Color(0xFF9333EA), // Purple
-    Color(0xFFEA580C)  // Orange
+@Immutable
+data class SemanticColors(
+    val positive: Color,
+    val positiveContainer: Color,
+    val onPositiveContainer: Color,
+    val warning: Color,
+    val warningContainer: Color,
+    val onWarningContainer: Color
 )
 
-/**
- * Returns a clean, vibrant accent color for brand/category badges and cards.
- */
-fun accentColorForGroup(groupName: String): Color {
-  return when (groupName.trim().lowercase()) {
-    "gdl" -> Color(0xFF0284C7)
-    "itel" -> Color(0xFFE11D48)
-    "nokia" -> Color(0xFF2563EB)
-    "symphony" -> Color(0xFF7C3AED)
-    "5star" -> Color(0xFFD97706)
-    "samsung" -> Color(0xFF1D4ED8)
-    "lava" -> Color(0xFFEA580C)
-    "revo" -> Color(0xFF059669)
-    "chargers" -> Color(0xFF059669)
-    "cables" -> Color(0xFF0284C7)
-    "batteries" -> Color(0xFFD97706)
-    "storage" -> Color(0xFF7C3AED)
-    "audio" -> Color(0xFFE11D48)
-    "miscellaneous" -> Color(0xFF0D9488)
-    else -> {
-      val idx = abs(groupName.trim().lowercase().hashCode()) % BrandAccentPalette.size
-      BrandAccentPalette[idx]
+val LightSemanticColors = SemanticColors(
+    positive = Color(0xFF1B6E41),
+    positiveContainer = Color(0xFFD6F3E0),
+    onPositiveContainer = Color(0xFF09381E),
+    warning = Color(0xFF8A5600),
+    warningContainer = Color(0xFFFFE8C2),
+    onWarningContainer = Color(0xFF3B2300)
+)
+
+val DarkSemanticColors = SemanticColors(
+    positive = Color(0xFF7DDB9F),
+    positiveContainer = Color(0xFF13462A),
+    onPositiveContainer = Color(0xFFD6F3E0),
+    warning = Color(0xFFF4BE6A),
+    warningContainer = Color(0xFF4E3100),
+    onWarningContainer = Color(0xFFFFE8C2)
+)
+
+private val LightError = Color(0xFFBA1A1A)
+private val LightOnError = Color(0xFFFFFFFF)
+private val LightErrorContainer = Color(0xFFFFDAD6)
+private val LightOnErrorContainer = Color(0xFF410002)
+
+private val DarkError = Color(0xFFFFB4AB)
+private val DarkOnError = Color(0xFF690005)
+private val DarkErrorContainer = Color(0xFF93000A)
+private val DarkOnErrorContainer = Color(0xFFFFDAD6)
+
+fun staticMaterialColorScheme(preset: AccentPreset, darkTheme: Boolean): ColorScheme {
+  return if (darkTheme) {
+    when (preset) {
+      AccentPreset.BLUE -> darkColorScheme(
+          primary = Color(0xFFA5C8FF),
+          onPrimary = Color(0xFF003060),
+          primaryContainer = Color(0xFF0B4681),
+          onPrimaryContainer = Color(0xFFD4E3FF),
+          secondary = Color(0xFFBCC7DC),
+          onSecondary = Color(0xFF263141),
+          secondaryContainer = Color(0xFF3C4758),
+          onSecondaryContainer = Color(0xFFD8E3F8),
+          tertiary = Color(0xFFD9BCE0),
+          onTertiary = Color(0xFF3D2945),
+          tertiaryContainer = Color(0xFF543F5C),
+          onTertiaryContainer = Color(0xFFF6D8FD),
+          error = DarkError,
+          onError = DarkOnError,
+          errorContainer = DarkErrorContainer,
+          onErrorContainer = DarkOnErrorContainer,
+          background = Color(0xFF111318),
+          onBackground = Color(0xFFE2E2E9),
+          surface = Color(0xFF111318),
+          onSurface = Color(0xFFE2E2E9),
+          surfaceVariant = Color(0xFF43474E),
+          onSurfaceVariant = Color(0xFFC3C6CF),
+          outline = Color(0xFF8D9199),
+          outlineVariant = Color(0xFF43474E),
+          surfaceDim = Color(0xFF111318),
+          surfaceBright = Color(0xFF37393E),
+          surfaceContainerLowest = Color(0xFF0C0E13),
+          surfaceContainerLow = Color(0xFF191C20),
+          surfaceContainer = Color(0xFF1D2024),
+          surfaceContainerHigh = Color(0xFF282A2F),
+          surfaceContainerHighest = Color(0xFF33353A)
+      )
+      AccentPreset.TEAL -> darkColorScheme(
+          primary = Color(0xFF7AD6C9),
+          onPrimary = Color(0xFF003732),
+          primaryContainer = Color(0xFF005048),
+          onPrimaryContainer = Color(0xFF9DF2E5),
+          secondary = Color(0xFFB1CCC6),
+          onSecondary = Color(0xFF1C3531),
+          secondaryContainer = Color(0xFF324B47),
+          onSecondaryContainer = Color(0xFFCCE8E2),
+          tertiary = Color(0xFFADCBE6),
+          onTertiary = Color(0xFF153349),
+          tertiaryContainer = Color(0xFF2D4960),
+          onTertiaryContainer = Color(0xFFCCE5FF),
+          error = DarkError,
+          onError = DarkOnError,
+          errorContainer = DarkErrorContainer,
+          onErrorContainer = DarkOnErrorContainer,
+          background = Color(0xFF0F1514),
+          onBackground = Color(0xFFDEE4E2),
+          surface = Color(0xFF0F1514),
+          onSurface = Color(0xFFDEE4E2),
+          surfaceVariant = Color(0xFF3F4946),
+          onSurfaceVariant = Color(0xFFBEC9C6),
+          outline = Color(0xFF899390),
+          outlineVariant = Color(0xFF3F4946),
+          surfaceDim = Color(0xFF0F1514),
+          surfaceBright = Color(0xFF353B39),
+          surfaceContainerLowest = Color(0xFF0A0F0E),
+          surfaceContainerLow = Color(0xFF171D1C),
+          surfaceContainer = Color(0xFF1B2120),
+          surfaceContainerHigh = Color(0xFF252B2A),
+          surfaceContainerHighest = Color(0xFF303635)
+      )
+      AccentPreset.INDIGO -> darkColorScheme(
+          primary = Color(0xFFB8C4FF),
+          onPrimary = Color(0xFF142878),
+          primaryContainer = Color(0xFF2E4090),
+          onPrimaryContainer = Color(0xFFDDE1FF),
+          secondary = Color(0xFFC3C5DC),
+          onSecondary = Color(0xFF2C2F42),
+          secondaryContainer = Color(0xFF424659),
+          onSecondaryContainer = Color(0xFFDFE1F9),
+          tertiary = Color(0xFFE5BBD6),
+          onTertiary = Color(0xFF44273C),
+          tertiaryContainer = Color(0xFF5D3D53),
+          onTertiaryContainer = Color(0xFFFFD8F0),
+          error = DarkError,
+          onError = DarkOnError,
+          errorContainer = DarkErrorContainer,
+          onErrorContainer = DarkOnErrorContainer,
+          background = Color(0xFF121318),
+          onBackground = Color(0xFFE3E2E9),
+          surface = Color(0xFF121318),
+          onSurface = Color(0xFFE3E2E9),
+          surfaceVariant = Color(0xFF45464F),
+          onSurfaceVariant = Color(0xFFC6C6D0),
+          outline = Color(0xFF8F909A),
+          outlineVariant = Color(0xFF45464F),
+          surfaceDim = Color(0xFF121318),
+          surfaceBright = Color(0xFF38393F),
+          surfaceContainerLowest = Color(0xFF0D0E13),
+          surfaceContainerLow = Color(0xFF1A1B21),
+          surfaceContainer = Color(0xFF1E1F25),
+          surfaceContainerHigh = Color(0xFF292A2F),
+          surfaceContainerHighest = Color(0xFF34343A)
+      )
+      AccentPreset.TERRACOTTA -> darkColorScheme(
+          primary = Color(0xFFFFB5A0),
+          onPrimary = Color(0xFF5B1B0B),
+          primaryContainer = Color(0xFF7B2E1B),
+          onPrimaryContainer = Color(0xFFFFDBD1),
+          secondary = Color(0xFFE6BEB3),
+          onSecondary = Color(0xFF442A23),
+          secondaryContainer = Color(0xFF5D3F38),
+          onSecondaryContainer = Color(0xFFFFDBD1),
+          tertiary = Color(0xFFD9C58D),
+          onTertiary = Color(0xFF3B2F05),
+          tertiaryContainer = Color(0xFF53451A),
+          onTertiaryContainer = Color(0xFFF6E1A7),
+          error = DarkError,
+          onError = DarkOnError,
+          errorContainer = DarkErrorContainer,
+          onErrorContainer = DarkOnErrorContainer,
+          background = Color(0xFF181210),
+          onBackground = Color(0xFFEDE0DC),
+          surface = Color(0xFF181210),
+          onSurface = Color(0xFFEDE0DC),
+          surfaceVariant = Color(0xFF53433F),
+          onSurfaceVariant = Color(0xFFD8C2BC),
+          outline = Color(0xFFA08C87),
+          outlineVariant = Color(0xFF53433F),
+          surfaceDim = Color(0xFF181210),
+          surfaceBright = Color(0xFF3F3835),
+          surfaceContainerLowest = Color(0xFF120D0B),
+          surfaceContainerLow = Color(0xFF201A18),
+          surfaceContainer = Color(0xFF251E1C),
+          surfaceContainerHigh = Color(0xFF2F2826),
+          surfaceContainerHighest = Color(0xFF3B3331)
+      )
+      AccentPreset.SLATE -> darkColorScheme(
+          primary = Color(0xFFB2C8E0),
+          onPrimary = Color(0xFF1B3244),
+          primaryContainer = Color(0xFF32485B),
+          onPrimaryContainer = Color(0xFFD0E4FC),
+          secondary = Color(0xFFBFC7D0),
+          onSecondary = Color(0xFF293138),
+          secondaryContainer = Color(0xFF3F4850),
+          onSecondaryContainer = Color(0xFFDBE3EC),
+          tertiary = Color(0xFFD5BFE0),
+          onTertiary = Color(0xFF3A2A44),
+          tertiaryContainer = Color(0xFF51405C),
+          onTertiaryContainer = Color(0xFFF2DBFD),
+          error = DarkError,
+          onError = DarkOnError,
+          errorContainer = DarkErrorContainer,
+          onErrorContainer = DarkOnErrorContainer,
+          background = Color(0xFF111417),
+          onBackground = Color(0xFFE1E2E6),
+          surface = Color(0xFF111417),
+          onSurface = Color(0xFFE1E2E6),
+          surfaceVariant = Color(0xFF42474D),
+          onSurfaceVariant = Color(0xFFC2C7CE),
+          outline = Color(0xFF8C9198),
+          outlineVariant = Color(0xFF42474D),
+          surfaceDim = Color(0xFF111417),
+          surfaceBright = Color(0xFF373A3D),
+          surfaceContainerLowest = Color(0xFF0C0F12),
+          surfaceContainerLow = Color(0xFF191C1F),
+          surfaceContainer = Color(0xFF1D2023),
+          surfaceContainerHigh = Color(0xFF282B2E),
+          surfaceContainerHighest = Color(0xFF333639)
+      )
+    }
+  } else {
+    when (preset) {
+      AccentPreset.BLUE -> lightColorScheme(
+          primary = Color(0xFF285EA7),
+          onPrimary = Color(0xFFFFFFFF),
+          primaryContainer = Color(0xFFD4E3FF),
+          onPrimaryContainer = Color(0xFF001B3C),
+          secondary = Color(0xFF545F71),
+          onSecondary = Color(0xFFFFFFFF),
+          secondaryContainer = Color(0xFFD8E3F8),
+          onSecondaryContainer = Color(0xFF111C2B),
+          tertiary = Color(0xFF6D5674),
+          onTertiary = Color(0xFFFFFFFF),
+          tertiaryContainer = Color(0xFFF6D8FD),
+          onTertiaryContainer = Color(0xFF26142E),
+          error = LightError,
+          onError = LightOnError,
+          errorContainer = LightErrorContainer,
+          onErrorContainer = LightOnErrorContainer,
+          background = Color(0xFFF9F9FC),
+          onBackground = Color(0xFF191C20),
+          surface = Color(0xFFF9F9FC),
+          onSurface = Color(0xFF191C20),
+          surfaceVariant = Color(0xFFDFE2EB),
+          onSurfaceVariant = Color(0xFF43474E),
+          outline = Color(0xFF73777F),
+          outlineVariant = Color(0xFFC3C6CF),
+          surfaceDim = Color(0xFFD9DADD),
+          surfaceBright = Color(0xFFF9F9FC),
+          surfaceContainerLowest = Color(0xFFFFFFFF),
+          surfaceContainerLow = Color(0xFFF3F3F7),
+          surfaceContainer = Color(0xFFEDEDEF),
+          surfaceContainerHigh = Color(0xFFE7E8EC),
+          surfaceContainerHighest = Color(0xFFE2E2E6)
+      )
+      AccentPreset.TEAL -> lightColorScheme(
+          primary = Color(0xFF006A60),
+          onPrimary = Color(0xFFFFFFFF),
+          primaryContainer = Color(0xFF9DF2E5),
+          onPrimaryContainer = Color(0xFF00201C),
+          secondary = Color(0xFF4A635F),
+          onSecondary = Color(0xFFFFFFFF),
+          secondaryContainer = Color(0xFFCCE8E2),
+          onSecondaryContainer = Color(0xFF05201C),
+          tertiary = Color(0xFF456179),
+          onTertiary = Color(0xFFFFFFFF),
+          tertiaryContainer = Color(0xFFCCE5FF),
+          onTertiaryContainer = Color(0xFF001E31),
+          error = LightError,
+          onError = LightOnError,
+          errorContainer = LightErrorContainer,
+          onErrorContainer = LightOnErrorContainer,
+          background = Color(0xFFF4FBF9),
+          onBackground = Color(0xFF171D1C),
+          surface = Color(0xFFF4FBF9),
+          onSurface = Color(0xFF171D1C),
+          surfaceVariant = Color(0xFFDAE5E2),
+          onSurfaceVariant = Color(0xFF3F4946),
+          outline = Color(0xFF6F7977),
+          outlineVariant = Color(0xFFBEC9C6),
+          surfaceDim = Color(0xFFD5DBD9),
+          surfaceBright = Color(0xFFF4FBF9),
+          surfaceContainerLowest = Color(0xFFFFFFFF),
+          surfaceContainerLow = Color(0xFFEFF5F3),
+          surfaceContainer = Color(0xFFE9EFED),
+          surfaceContainerHigh = Color(0xFFE3E9E7),
+          surfaceContainerHighest = Color(0xFFDEE4E2)
+      )
+      AccentPreset.INDIGO -> lightColorScheme(
+          primary = Color(0xFF4758A9),
+          onPrimary = Color(0xFFFFFFFF),
+          primaryContainer = Color(0xFFDDE1FF),
+          onPrimaryContainer = Color(0xFF001356),
+          secondary = Color(0xFF5A5D72),
+          onSecondary = Color(0xFFFFFFFF),
+          secondaryContainer = Color(0xFFDFE1F9),
+          onSecondaryContainer = Color(0xFF171B2C),
+          tertiary = Color(0xFF76546C),
+          onTertiary = Color(0xFFFFFFFF),
+          tertiaryContainer = Color(0xFFFFD8F0),
+          onTertiaryContainer = Color(0xFF2D1226),
+          error = LightError,
+          onError = LightOnError,
+          errorContainer = LightErrorContainer,
+          onErrorContainer = LightOnErrorContainer,
+          background = Color(0xFFFAF8FF),
+          onBackground = Color(0xFF1A1B21),
+          surface = Color(0xFFFAF8FF),
+          onSurface = Color(0xFF1A1B21),
+          surfaceVariant = Color(0xFFE2E1EC),
+          onSurfaceVariant = Color(0xFF45464F),
+          outline = Color(0xFF767680),
+          outlineVariant = Color(0xFFC6C6D0),
+          surfaceDim = Color(0xFFDAD9E0),
+          surfaceBright = Color(0xFFFAF8FF),
+          surfaceContainerLowest = Color(0xFFFFFFFF),
+          surfaceContainerLow = Color(0xFFF4F3FA),
+          surfaceContainer = Color(0xFFEEEDF4),
+          surfaceContainerHigh = Color(0xFFE8E7EF),
+          surfaceContainerHighest = Color(0xFFE3E2E9)
+      )
+      AccentPreset.TERRACOTTA -> lightColorScheme(
+          primary = Color(0xFF9C432E),
+          onPrimary = Color(0xFFFFFFFF),
+          primaryContainer = Color(0xFFFFDBD1),
+          onPrimaryContainer = Color(0xFF3A0901),
+          secondary = Color(0xFF77574E),
+          onSecondary = Color(0xFFFFFFFF),
+          secondaryContainer = Color(0xFFFFDBD1),
+          onSecondaryContainer = Color(0xFF2C150F),
+          tertiary = Color(0xFF6C5D2F),
+          onTertiary = Color(0xFFFFFFFF),
+          tertiaryContainer = Color(0xFFF6E1A7),
+          onTertiaryContainer = Color(0xFF231B00),
+          error = LightError,
+          onError = LightOnError,
+          errorContainer = LightErrorContainer,
+          onErrorContainer = LightOnErrorContainer,
+          background = Color(0xFFFFF8F6),
+          onBackground = Color(0xFF201A18),
+          surface = Color(0xFFFFF8F6),
+          onSurface = Color(0xFF201A18),
+          surfaceVariant = Color(0xFFF5DED8),
+          onSurfaceVariant = Color(0xFF53433F),
+          outline = Color(0xFF85736E),
+          outlineVariant = Color(0xFFD8C2BC),
+          surfaceDim = Color(0xFFE5D7D3),
+          surfaceBright = Color(0xFFFFF8F6),
+          surfaceContainerLowest = Color(0xFFFFFFFF),
+          surfaceContainerLow = Color(0xFFFFF0EC),
+          surfaceContainer = Color(0xFFF9EAE6),
+          surfaceContainerHigh = Color(0xFFF3E4E0),
+          surfaceContainerHighest = Color(0xFFEDE0DC)
+      )
+      AccentPreset.SLATE -> lightColorScheme(
+          primary = Color(0xFF4A5D73),
+          onPrimary = Color(0xFFFFFFFF),
+          primaryContainer = Color(0xFFD0E4FC),
+          onPrimaryContainer = Color(0xFF061E31),
+          secondary = Color(0xFF575F68),
+          onSecondary = Color(0xFFFFFFFF),
+          secondaryContainer = Color(0xFFDBE3EC),
+          onSecondaryContainer = Color(0xFF141C23),
+          tertiary = Color(0xFF6A5775),
+          onTertiary = Color(0xFFFFFFFF),
+          tertiaryContainer = Color(0xFFF2DBFD),
+          onTertiaryContainer = Color(0xFF24152E),
+          error = LightError,
+          onError = LightOnError,
+          errorContainer = LightErrorContainer,
+          onErrorContainer = LightOnErrorContainer,
+          background = Color(0xFFF8F9FC),
+          onBackground = Color(0xFF191C1F),
+          surface = Color(0xFFF8F9FC),
+          onSurface = Color(0xFF191C1F),
+          surfaceVariant = Color(0xFFDEE3EA),
+          onSurfaceVariant = Color(0xFF42474D),
+          outline = Color(0xFF72777E),
+          outlineVariant = Color(0xFFC2C7CE),
+          surfaceDim = Color(0xFFD8DADE),
+          surfaceBright = Color(0xFFF8F9FC),
+          surfaceContainerLowest = Color(0xFFFFFFFF),
+          surfaceContainerLow = Color(0xFFF2F3F6),
+          surfaceContainer = Color(0xFFECEEF1),
+          surfaceContainerHigh = Color(0xFFE7E8EB),
+          surfaceContainerHighest = Color(0xFFE1E2E6)
+      )
     }
   }
 }

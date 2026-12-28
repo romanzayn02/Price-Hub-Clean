@@ -34,33 +34,17 @@ enum class RoundingRule(val key: String, val label: String, val step: Int) {
   }
 }
 
-enum class AppThemeStyle(val key: String, val label: String) {
-  LIGHT_FROST("LIGHT_FROST", "Light"),
-  WARM_DAYLIGHT("WARM_DAYLIGHT", "Warm"),
-  PURE_LIGHT("PURE_LIGHT", "Minimal"),
-  DARK_FROST("DARK_FROST", "Dark");
+enum class AppThemeMode(val key: String, val label: String) {
+  SYSTEM("SYSTEM", "System"),
+  LIGHT("LIGHT", "Light"),
+  DARK("DARK", "Dark");
 
   companion object {
-    fun fromKey(key: String): AppThemeStyle =
-        entries.firstOrNull { it.key.equals(key, ignoreCase = true) } ?: LIGHT_FROST
-  }
-}
-
-enum class UiDesignStyle(val key: String, val label: String, val tagline: String) {
-  M3_EXPRESSIVE(
-      "M3_EXPRESSIVE",
-      "M3 Expressive",
-      "Crisp tonal cards & bold pills"
-  ),
-  LIQUID_GLASS(
-      "LIQUID_GLASS",
-      "Liquid Glass",
-      "Translucent glass & vivid depth"
-  );
-
-  companion object {
-    fun fromKey(key: String): UiDesignStyle =
-        entries.firstOrNull { it.key.equals(key, ignoreCase = true) } ?: M3_EXPRESSIVE
+    fun fromKey(key: String): AppThemeMode = when (key.trim().uppercase()) {
+      "DARK", "DARK_FROST" -> DARK
+      "LIGHT", "LIGHT_FROST", "WARM_DAYLIGHT", "PURE_LIGHT" -> LIGHT
+      else -> SYSTEM
+    }
   }
 }
 
@@ -70,15 +54,17 @@ enum class AccentPreset(
     val hex: Long,
     val darkHex: Long
 ) {
-  OCEAN_BLUE("OCEAN_BLUE", "Ocean Blue", 0xFF0284C7, 0xFF38BDF8),
-  ROYAL_INDIGO("ROYAL_INDIGO", "Royal Indigo", 0xFF4F46E5, 0xFF818CF8),
-  EMERALD_MINT("EMERALD_MINT", "Emerald Mint", 0xFF059669, 0xFF34D399),
-  VIOLET_ORCHID("VIOLET_ORCHID", "Violet Orchid", 0xFF7C3AED, 0xFFA78BFA),
-  SUNSET_CORAL("SUNSET_CORAL", "Sunset Coral", 0xFFE11D48, 0xFFFB7185);
+  BLUE("OCEAN_BLUE", "Blue", 0xFF285EA7, 0xFFA5C8FF),
+  TEAL("EMERALD_MINT", "Teal", 0xFF006A60, 0xFF7AD6C9),
+  INDIGO("ROYAL_INDIGO", "Indigo", 0xFF4758A9, 0xFFB8C4FF),
+  TERRACOTTA("SUNSET_CORAL", "Terracotta", 0xFF9C432E, 0xFFFFB5A0),
+  SLATE("VIOLET_ORCHID", "Slate", 0xFF4A5D73, 0xFFB2C8E0);
 
   companion object {
     fun fromKey(key: String): AccentPreset =
-        entries.firstOrNull { it.key.equals(key, ignoreCase = true) } ?: OCEAN_BLUE
+        entries.firstOrNull {
+          it.key.equals(key, ignoreCase = true) || it.name.equals(key, ignoreCase = true)
+        } ?: BLUE
   }
 }
 

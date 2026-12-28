@@ -8,13 +8,12 @@ import com.rzlabs.pricehub.data.CatalogRepository
 import com.rzlabs.pricehub.data.SyncPreferences
 import com.rzlabs.pricehub.data.SyncSettings
 import com.rzlabs.pricehub.model.AccentPreset
-import com.rzlabs.pricehub.model.AppThemeStyle
+import com.rzlabs.pricehub.model.AppThemeMode
 import com.rzlabs.pricehub.model.GroupSortOption
 import com.rzlabs.pricehub.model.ProductEntity
 import com.rzlabs.pricehub.model.ProductType
 import com.rzlabs.pricehub.model.RoundingRule
 import com.rzlabs.pricehub.model.SortOption
-import com.rzlabs.pricehub.model.UiDesignStyle
 import com.rzlabs.pricehub.network.GoogleDocFileSummary
 import com.rzlabs.pricehub.network.GoogleDocsSyncService
 import com.rzlabs.pricehub.network.NetworkMonitor
@@ -482,20 +481,16 @@ class CatalogViewModel(application: Application) : AndroidViewModel(application)
     viewModelScope.launch { syncPreferences.updateShopTitle(title) }
   }
 
-  fun updateThemeStyle(style: AppThemeStyle) {
-    viewModelScope.launch { syncPreferences.updateThemeStyle(style) }
+  fun updateThemeMode(mode: AppThemeMode) {
+    viewModelScope.launch { syncPreferences.updateThemeMode(mode) }
   }
 
-  fun updateDesignStyle(style: UiDesignStyle) {
-    viewModelScope.launch { syncPreferences.updateDesignStyle(style) }
+  fun updateUseDynamicColor(enabled: Boolean) {
+    viewModelScope.launch { syncPreferences.updateUseDynamicColor(enabled) }
   }
 
   fun updateAccentPreset(preset: AccentPreset) {
     viewModelScope.launch { syncPreferences.updateAccentPreset(preset) }
-  }
-
-  fun updateShowColorBlobs(enabled: Boolean) {
-    viewModelScope.launch { syncPreferences.updateShowColorBlobs(enabled) }
   }
 
   fun updateProfitRules(phoneMargin: Int, accessoryMargin: Int, roundingRule: RoundingRule) {
@@ -519,9 +514,9 @@ class CatalogViewModel(application: Application) : AndroidViewModel(application)
     }
   }
 
-  fun updateLayoutPreferences(brandCols: Int, productCols: Int, cornerRadiusDp: Int) {
+  fun updateLayoutPreferences(brandCols: Int, productCols: Int) {
     viewModelScope.launch {
-      syncPreferences.updateLayoutPreferences(brandCols, productCols, cornerRadiusDp)
+      syncPreferences.updateLayoutPreferences(brandCols, productCols)
     }
   }
 

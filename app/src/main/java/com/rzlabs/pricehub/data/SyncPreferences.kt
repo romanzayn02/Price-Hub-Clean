@@ -10,11 +10,10 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.rzlabs.pricehub.model.AccentPreset
-import com.rzlabs.pricehub.model.AppThemeStyle
+import com.rzlabs.pricehub.model.AppThemeMode
 import com.rzlabs.pricehub.model.GroupSortOption
 import com.rzlabs.pricehub.model.RoundingRule
 import com.rzlabs.pricehub.model.SortOption
-import com.rzlabs.pricehub.model.UiDesignStyle
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -22,16 +21,14 @@ private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(na
 
 data class SyncSettings(
     val shopTitle: String = "Price Hub",
-    val themeStyle: AppThemeStyle = AppThemeStyle.LIGHT_FROST,
-    val designStyle: UiDesignStyle = UiDesignStyle.M3_EXPRESSIVE,
-    val accentPreset: AccentPreset = AccentPreset.OCEAN_BLUE,
-    val showColorBlobs: Boolean = true,
+    val themeMode: AppThemeMode = AppThemeMode.SYSTEM,
+    val useDynamicColor: Boolean = true,
+    val accentPreset: AccentPreset = AccentPreset.BLUE,
     val phoneMarginPercent: Int = 10,
     val accessoryMarginPercent: Int = 20,
     val roundingRule: RoundingRule = RoundingRule.CEIL_10,
     val brandGridColumns: Int = 2,
     val productGridColumns: Int = 1,
-    val cardCornerRadiusDp: Int = 18,
     val hideBuyingCostInDetails: Boolean = false,
     val currencySymbol: String = "৳",
     val defaultSortOption: SortOption = SortOption.PRICE_ASC,
@@ -50,15 +47,13 @@ class SyncPreferences(private val context: Context) {
   companion object {
     private val KEY_SHOP_TITLE = stringPreferencesKey("shop_title")
     private val KEY_THEME_STYLE = stringPreferencesKey("theme_style")
-    private val KEY_DESIGN_STYLE = stringPreferencesKey("ui_design_style")
+    private val KEY_USE_DYNAMIC_COLOR = booleanPreferencesKey("use_dynamic_color")
     private val KEY_ACCENT_PRESET = stringPreferencesKey("accent_preset")
-    private val KEY_SHOW_COLOR_BLOBS = booleanPreferencesKey("show_color_blobs")
     private val KEY_PHONE_MARGIN = intPreferencesKey("phone_margin_percent")
     private val KEY_ACCESSORY_MARGIN = intPreferencesKey("accessory_margin_percent")
     private val KEY_ROUNDING_RULE = stringPreferencesKey("rounding_rule")
     private val KEY_BRAND_GRID_COLS = intPreferencesKey("brand_grid_cols")
     private val KEY_PRODUCT_GRID_COLS = intPreferencesKey("product_grid_cols")
-    private val KEY_CARD_CORNER_DP = intPreferencesKey("card_corner_dp")
     private val KEY_HIDE_BUYING_IN_DETAILS = booleanPreferencesKey("hide_buying_in_details")
     private val KEY_CURRENCY_SYMBOL = stringPreferencesKey("currency_symbol")
     private val KEY_DEFAULT_SORT = stringPreferencesKey("default_sort")
@@ -89,16 +84,14 @@ class SyncPreferences(private val context: Context) {
     val cleanTitle = if (rawTitle == "Prism Price Hub") "Price Hub" else rawTitle
     SyncSettings(
         shopTitle = cleanTitle,
-        themeStyle = AppThemeStyle.fromKey(prefs[KEY_THEME_STYLE] ?: AppThemeStyle.LIGHT_FROST.key),
-        designStyle = UiDesignStyle.fromKey(prefs[KEY_DESIGN_STYLE] ?: UiDesignStyle.M3_EXPRESSIVE.key),
-        accentPreset = AccentPreset.fromKey(prefs[KEY_ACCENT_PRESET] ?: AccentPreset.OCEAN_BLUE.key),
-        showColorBlobs = prefs[KEY_SHOW_COLOR_BLOBS] ?: true,
+        themeMode = AppThemeMode.fromKey(prefs[KEY_THEME_STYLE] ?: AppThemeMode.SYSTEM.key),
+        useDynamicColor = prefs[KEY_USE_DYNAMIC_COLOR] ?: true,
+        accentPreset = AccentPreset.fromKey(prefs[KEY_ACCENT_PRESET] ?: AccentPreset.BLUE.key),
         phoneMarginPercent = prefs[KEY_PHONE_MARGIN] ?: 10,
         accessoryMarginPercent = prefs[KEY_ACCESSORY_MARGIN] ?: 20,
         roundingRule = RoundingRule.fromKey(prefs[KEY_ROUNDING_RULE] ?: RoundingRule.CEIL_10.key),
         brandGridColumns = (prefs[KEY_BRAND_GRID_COLS] ?: 2).coerceIn(1, 3),
         productGridColumns = (prefs[KEY_PRODUCT_GRID_COLS] ?: 1).coerceIn(1, 2),
-        cardCornerRadiusDp = (prefs[KEY_CARD_CORNER_DP] ?: 18).coerceIn(8, 28),
         hideBuyingCostInDetails = prefs[KEY_HIDE_BUYING_IN_DETAILS] ?: false,
         currencySymbol = prefs[KEY_CURRENCY_SYMBOL] ?: "৳",
         defaultSortOption = SortOption.fromKey(prefs[KEY_DEFAULT_SORT] ?: SortOption.PRICE_ASC.key),
@@ -120,27 +113,21 @@ class SyncPreferences(private val context: Context) {
     }
   }
 
-  suspend fun updateThemeStyle(style: AppThemeStyle) {
+  suspend fun updateThemeMode(mode: AppThemeMode) {
     context.dataStore.edit { prefs ->
-      prefs[KEY_THEME_STYLE] = style.key
+      prefs[KEY_THEME_STYLE] = mode.key
     }
   }
 
-  suspend fun updateDesignStyle(style: UiDesignStyle) {
+  suspend fun updateUseDynamicColor(enabled: Boolean) {
     context.dataStore.edit { prefs ->
-      prefs[KEY_DESIGN_STYLE] = style.key
+      prefs[KEY_USE_DYNAMIC_COLOR] = enabled
     }
   }
 
   suspend fun updateAccentPreset(preset: AccentPreset) {
     context.dataStore.edit { prefs ->
       prefs[KEY_ACCENT_PRESET] = preset.key
-    }
-  }
-
-  suspend fun updateShowColorBlobs(enabled: Boolean) {
-    context.dataStore.edit { prefs ->
-      prefs[KEY_SHOW_COLOR_BLOBS] = enabled
     }
   }
 
@@ -158,13 +145,11 @@ class SyncPreferences(private val context: Context) {
 
   suspend fun updateLayoutPreferences(
       brandCols: Int,
-      productCols: Int,
-      cornerRadiusDp: Int
+      productCols: Int
   ) {
     context.dataStore.edit { prefs ->
       prefs[KEY_BRAND_GRID_COLS] = brandCols.coerceIn(1, 3)
       prefs[KEY_PRODUCT_GRID_COLS] = productCols.coerceIn(1, 2)
-      prefs[KEY_CARD_CORNER_DP] = cornerRadiusDp.coerceIn(8, 28)
     }
   }
 
