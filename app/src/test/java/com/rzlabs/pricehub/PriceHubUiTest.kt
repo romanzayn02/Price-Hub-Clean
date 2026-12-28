@@ -74,7 +74,7 @@ class PriceHubUiTest {
 
     composeTestRule.onNodeWithText("Galaxy A15").assertIsDisplayed()
     composeTestRule.onNodeWithText("Samsung").assertIsDisplayed()
-    composeTestRule.onNodeWithTag("selling_price_phone_samsung_a15").assertIsDisplayed()
+    composeTestRule.onNodeWithTag("selling_price_phone_samsung_a15", useUnmergedTree = true).assertIsDisplayed()
     composeTestRule.onNodeWithText("৳13,200").assertIsDisplayed()
   }
 
